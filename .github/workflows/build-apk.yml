@@ -1,0 +1,65 @@
+
+name: Build Femus Ludo APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'repeed-ludo.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Project
+        run: |
+          mkdir app
+          unzip -o repeed-ludo.zip -d app
+
+      - name: Install Capacitor
+        working-directory: app
+        run: |
+          npm install
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install --save-dev @capacitor/cli@7
+          echo '{"appId":"com.femusludo.app","appName":"Femus Ludo","webDir":"dist"}' > capacitor.config.json
+
+      - name: Build Web App
+        working-directory: app
+        run: npm run build
+
+      - name: Create Android Project
+        working-directory: app
+        run: npx cap add android
+
+      - name: Sync Android
+        working-directory: app
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Femus-Ludo-APK
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
