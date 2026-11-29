@@ -1,0 +1,6 @@
+{
+  "name": "Repeed Ludo",
+  "description": "High-speed arcade Ludo board game styled after Zupee Ludo Supreme with real-time point scoring, smart AI bots, and procedural Web Audio SFX.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
